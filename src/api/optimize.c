@@ -535,6 +535,8 @@ static nlopt_result nlopt_optimize_(nlopt_opt opt, double *x, double *minf)
 
     if (n == 0) {               /* trivial case: no degrees of freedom */
         *minf = opt->f(n, x, NULL, opt->f_data);
+        if (nlopt_get_force_stop(opt))
+            return NLOPT_FORCED_STOP;
         return NLOPT_SUCCESS;
     }
 
