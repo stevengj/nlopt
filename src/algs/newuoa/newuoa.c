@@ -1610,6 +1610,7 @@ static nlopt_result newuob_(int *n, int *npt, double *x,
     int knew;
     double temp, suma, sumb, fopt = HUGE_VAL, bsum, gqsq;
     int kopt, nptm;
+    int init_done = 0; /* XOPT is not set until the initial points are done */
     double zero, xipt = 0.0, xjpt = 0.0, sumz, diffa = 0.0, diffb = 0.0, diffc = 0.0, hdiag, alpha = 0.0,
 	    delta, recip, reciq, fsave;
     int ksave, nfsav = 0, itemp;
@@ -1832,6 +1833,7 @@ L70:
 
 /* Begin the iterative procedure, because the initial model is complete. */
 
+    init_done = 1;
     rho = *rhobeg;
     delta = rho;
     idz = 1;
@@ -2474,9 +2476,22 @@ L490:
 L530:
     if (fopt <= f) {
 	i__2 = *n;
-	for (i__ = 1; i__ <= i__2; ++i__) {
+	if (!init_done) {
+	    /* Stopped while evaluating the initial points: XOPT has not been */
+	    /* set yet, so rebuild the best point from XPT(KOPT,.) exactly as */
+	    /* it was evaluated at label 60. */
+	    for (i__ = 1; i__ <= i__2; ++i__) {
+		x[i__] = xpt[kopt + i__ * xpt_dim1] + xbase[i__];
+		if (lb && ub) {
+		    if (x[i__] < lb[i__-1]) x[i__] = lb[i__-1];
+		    else if (x[i__] > ub[i__-1]) x[i__] = ub[i__-1];
+		}
+	    }
+	} else {
+	    for (i__ = 1; i__ <= i__2; ++i__) {
 /* L540: */
-	    x[i__] = xbase[i__] + xopt[i__];
+		x[i__] = xbase[i__] + xopt[i__];
+	    }
 	}
 	f = fopt;
     }
