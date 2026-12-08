@@ -25,6 +25,7 @@ NLOPT_add_cpp_test(t_ags 0 1 2 3 4)
 NLOPT_add_cpp_test(t_cobyla_nan_step 0)
 NLOPT_add_cpp_test(t_ccsa_zero_step LD_MMA LD_CCSAQ)
 NLOPT_add_cpp_test(t_forced_stop 0)
+NLOPT_add_cpp_test(t_newuoa_early_stop 0)
 NLOPT_add_cpp_test(t_initial_step 0)
 NLOPT_add_cpp_test(t_direct_noscal 0)
 
