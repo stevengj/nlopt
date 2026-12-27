@@ -39,6 +39,15 @@ if (CMAKE_SIZEOF_VOID_P EQUAL 4)
   endif ()
 endif ()
 
+add_executable(t_ftol_overflow t_ftol_overflow.c)
+target_link_libraries(t_ftol_overflow PRIVATE ${nlopt_lib})
+add_dependencies(tests t_ftol_overflow)
+add_test(NAME t_ftol_overflow COMMAND t_ftol_overflow)
+if (WIN32)
+  set_tests_properties(t_ftol_overflow PROPERTIES
+    ENVIRONMENT "PATH=$<TARGET_FILE_DIR:${nlopt_lib}>;$ENV{PATH}")
+endif ()
+
 if (NLOPT_LUKSAN)
   add_executable(t_luksan_restart t_luksan_restart.c ${PROJECT_SOURCE_DIR}/src/algs/luksan/restart_interval.c)
   target_link_libraries(t_luksan_restart PRIVATE ${nlopt_lib})

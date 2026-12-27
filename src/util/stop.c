@@ -80,9 +80,21 @@ static double diff_norm(unsigned n, const double *x, const double *oldx, const d
 
 static int relstop(double vold, double vnew, double reltol, double abstol)
 {
+    double diff, rel, a, b;
     if (nlopt_isinf(vold))
         return 0;
-    return (fabs(vnew - vold) < abstol || fabs(vnew - vold) < reltol * (fabs(vnew) + fabs(vold)) * 0.5 || (reltol > 0 && vnew == vold));        /* catch vnew == vold == 0 */
+    diff = fabs(vnew - vold);
+    if (diff < abstol)
+        return 1;
+    a = fabs(vnew);
+    b = fabs(vold);
+    /* Guard the magnitude sum, halving only normal finite values.  Keep the
+       original order for small values to avoid premature underflow. */
+    if (a >= 2 * DBL_MIN && b >= 2 * DBL_MIN && a <= DBL_MAX && a >= DBL_MAX - b)
+        rel = reltol * (a * 0.5 + b * 0.5);
+    else
+        rel = reltol * (a + b) * 0.5;
+    return (diff < rel || (reltol > 0 && vnew == vold)); /* catch vnew == vold == 0 */
 }
 
 int nlopt_stop_ftol(const nlopt_stopping * s, double f, double oldf)
