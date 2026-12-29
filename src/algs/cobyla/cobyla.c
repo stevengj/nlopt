@@ -1262,7 +1262,7 @@ static nlopt_result trstlp(int *n, int *m, double *a,
   double sp, ss, resold = 0.0, zdvabs, zdwabs, sumabs, resmax, optold;
   double spabs;
   double temp, step;
-  int icount;
+  int icount, iter, maxiter;
   int i__, j, k;
   int isave;
   int kk;
@@ -1326,6 +1326,8 @@ static nlopt_result trstlp(int *n, int *m, double *a,
 
   /* Function Body */
   *ifull = 1;
+  maxiter = MAX2(*m,*n);
+  maxiter = maxiter < 100 ? 100 * maxiter : 10000;
   mcon = *m;
   nact = 0;
   resmax = 0.;
@@ -1365,11 +1367,18 @@ static nlopt_result trstlp(int *n, int *m, double *a,
 /* function or to increase the number of active constraints since the best */
 /* value was calculated. This strategy prevents cycling, but there is a */
 /* remote possibility that it will cause premature termination. */
+/* It does not prevent it when every cycle reduces the value by no more than */
+/* a rounding error, so each stage also has a limit on its iterations (the */
+/* same one as in PRIMA). */
 
 L60:
   optold = 0.;
   icount = 0;
+  iter = 0;
 L70:
+  if (++iter > maxiter) {
+    goto L490;
+  }
   if (mcon == *m) {
     optnew = resmax;
   } else {
