@@ -1262,7 +1262,7 @@ static nlopt_result trstlp(int *n, int *m, double *a,
   double sp, ss, resold = 0.0, zdvabs, zdwabs, sumabs, resmax, optold;
   double spabs;
   double temp, step;
-  int icount;
+  int icount, iter, maxiter;
   int i__, j, k;
   int isave;
   int kk;
@@ -1326,6 +1326,8 @@ static nlopt_result trstlp(int *n, int *m, double *a,
 
   /* Function Body */
   *ifull = 1;
+  maxiter = MAX2(*m,*n);
+  maxiter = maxiter < 100 ? 100 * maxiter : 10000;
   mcon = *m;
   nact = 0;
   resmax = 0.;
@@ -1365,11 +1367,18 @@ static nlopt_result trstlp(int *n, int *m, double *a,
 /* function or to increase the number of active constraints since the best */
 /* value was calculated. This strategy prevents cycling, but there is a */
 /* remote possibility that it will cause premature termination. */
+/* It does not prevent it when every cycle reduces the value by no more than */
+/* a rounding error, so each stage also has a limit on its iterations (the */
+/* same one as in PRIMA). */
 
 L60:
   optold = 0.;
   icount = 0;
+  iter = 0;
 L70:
+  if (++iter > maxiter) {
+    goto L490;
+  }
   if (mcon == *m) {
     optnew = resmax;
   } else {
@@ -1398,6 +1407,8 @@ L70:
 /* of Z are orthogonal to the gradient of the new constraint, a scalar */
 /* product being set to zero if its nonzero value could be due to computer */
 /* rounding errors. The array DXNEW is used for working space. */
+/* The rotations use hypot, because the squares of tiny values underflow */
+/* and a zero norm gives nan. */
 
   if (icon <= nact) {
     goto L260;
@@ -1428,7 +1439,7 @@ L100:
       tot = sp;
     } else {
       kp = k + 1;
-      temp = sqrt(sp * sp + tot * tot);
+      temp = hypot(sp, tot);
       alpha = sp / temp;
       beta = tot / temp;
       tot = temp;
@@ -1529,8 +1540,7 @@ L170:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kw * a_dim1];
     }
-    d__1 = zdota[kp];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[kp]);
     alpha = zdota[kp] / temp;
     beta = sp / temp;
     zdota[kp] = alpha * zdota[k];
@@ -1577,8 +1587,7 @@ L210:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kk * a_dim1];
     }
-    d__1 = zdota[nact];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[nact]);
     alpha = zdota[nact] / temp;
     beta = sp / temp;
     zdota[nact] = alpha * zdota[k];
@@ -1633,8 +1642,7 @@ L270:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kk * a_dim1];
     }
-    d__1 = zdota[kp];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[kp]);
     alpha = zdota[kp] / temp;
     beta = sp / temp;
     zdota[kp] = alpha * zdota[k];
