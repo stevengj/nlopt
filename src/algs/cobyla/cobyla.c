@@ -1398,6 +1398,8 @@ L70:
 /* of Z are orthogonal to the gradient of the new constraint, a scalar */
 /* product being set to zero if its nonzero value could be due to computer */
 /* rounding errors. The array DXNEW is used for working space. */
+/* The rotations use hypot, because the squares of tiny values underflow */
+/* and a zero norm gives nan. */
 
   if (icon <= nact) {
     goto L260;
@@ -1428,7 +1430,7 @@ L100:
       tot = sp;
     } else {
       kp = k + 1;
-      temp = sqrt(sp * sp + tot * tot);
+      temp = hypot(sp, tot);
       alpha = sp / temp;
       beta = tot / temp;
       tot = temp;
@@ -1529,8 +1531,7 @@ L170:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kw * a_dim1];
     }
-    d__1 = zdota[kp];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[kp]);
     alpha = zdota[kp] / temp;
     beta = sp / temp;
     zdota[kp] = alpha * zdota[k];
@@ -1577,8 +1578,7 @@ L210:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kk * a_dim1];
     }
-    d__1 = zdota[nact];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[nact]);
     alpha = zdota[nact] / temp;
     beta = sp / temp;
     zdota[nact] = alpha * zdota[k];
@@ -1633,8 +1633,7 @@ L270:
     for (i__ = 1; i__ <= i__1; ++i__) {
       sp += z__[i__ + k * z_dim1] * a[i__ + kk * a_dim1];
     }
-    d__1 = zdota[kp];
-    temp = sqrt(sp * sp + d__1 * d__1);
+    temp = hypot(sp, zdota[kp]);
     alpha = zdota[kp] / temp;
     beta = sp / temp;
     zdota[kp] = alpha * zdota[k];
